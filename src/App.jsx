@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 function App() {
 
     const [politicians, setPoliticians] = useState([]);
+    const [search, setSearch] = useState("");
 
     useEffect(() => {
         fetch("http://localhost:3333/politicians")
@@ -11,13 +12,25 @@ function App() {
             .catch(error => console.error(error));
     }, []);
 
-    console.log(politicians)
+    const filteredPoliticians = useMemo(() => {
+        return politicians.filter(politician => {
+            const isInName = politician.name.toLowerCase().includes(search.toLowerCase());
+            const isInBiography = politician.biography.toLowerCase().includes(search.toLowerCase());
+            return isInName || isInBiography;
+        })
+    }, [politicians, search]);
 
     return (
         <div>
             <h1>Lista Politici</h1>
+            <input
+                type="text"
+                placeholder='Cerca Politico'
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+            />
             <div>
-                {politicians.map(politician => (
+                {filteredPoliticians.map(politician => (
                     <div key={politician.id}>
                         <img src={politician.image} alt={politician.name} />
                         <h2>{politician.name}</h2>
